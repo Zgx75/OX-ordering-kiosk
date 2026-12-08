@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d34">
+  <title>圈叉點餐｜平板展示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #1b332b;
+      background: #f4f6ef;
+      --pine: #173d34;
+      --green: #245f4b;
+      --mint: #e5f0df;
+      --cream: #f1e7d8;
+      --border: #b6c4b6;
+      --muted: #456057;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 0; }
+    button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #193eee; outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .52; }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.14; letter-spacing: -.035em; }
+    h1:focus { outline: none; }
+    h2 { font-size: 1.4rem; line-height: 1.3; }
+    img { width: 100%; display: block; }
+    [hidden] { display: none !important; }
+    body { background: radial-gradient(ellipse at 50% 7%, #f4f8ef, #d5e0d7); }
+    .tablet { position: relative; width: min(100% - 40px, 86rem); margin: 22px auto; padding: 22px 16px 20px; border: 1px solid #38423e; border-radius: 34px; background: #1e2925; box-shadow: inset 0 0 0 2px #3b4943, 0 20px 44px #202f2536; }
+    .tablet::before { content: ""; position: absolute; top: 8px; left: 50%; width: 7px; height: 7px; border: 1px solid #60776b; border-radius: 50%; background: #172c3a; transform: translateX(-50%); }
+    .tablet::after { content: ""; position: absolute; bottom: 7px; left: 50%; width: 84px; height: 3px; border-radius: 10px; background: #85938c; transform: translateX(-50%); }
+    #app { min-height: clamp(530px, calc(100vh - 88px), 765px); display: flex; flex-direction: column; border-radius: 19px; overflow: clip; background: #f4f6ef; }
+    .tablet-content { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+    .tablet-content.with-guide { grid-template-columns: minmax(0, 1fr) clamp(282px, 28vw, 340px); }
+    .order-area { min-width: 0; display: flex; flex-direction: column; }
+    .wrap { width: min(100% - 48px, 72rem); margin-inline: auto; }
+    header { background: var(--pine); color: #fff; }
+    .topbar { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.45rem; font-weight: 800; }
+    .brand-mark { display: inline-flex; gap: 5px; align-items: center; color: #d8f0a1; font-size: 1.65rem; line-height: 1; }
+    .brand-mark i { display: inline-block; width: .67em; height: .67em; border: .12em solid currentColor; border-radius: 50%; }
+    .prototype { font-size: 1rem; font-weight: 650; color: #e4efe2; white-space: nowrap; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .top-action { min-height: 44px; border: 1px solid #a1b9af; border-radius: 10px; background: transparent; color: #fff; padding: 6px 12px; font-size: .96rem; font-weight: 700; white-space: nowrap; }
+    .top-action:hover { background: #2c594a; }
+    .progress { padding-block: 23px 0; }
+    .progress ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
+    .progress li { display: flex; align-items: center; gap: 7px; border-top: 4px solid #c9d4c7; padding: 10px 2px 0; color: #456057; font-size: 1rem; font-weight: 650; }
+    .progress li.complete { border-color: #73a684; }
+    .progress li[aria-current] { border-color: var(--green); color: var(--pine); font-weight: 850; }
+    .progress span { font-variant-numeric: tabular-nums; }
+    main { flex: 1; padding-block: clamp(28px, 5vw, 62px); }
+    main.welcome { display: grid; align-items: center; }
+    .hero { display: grid; grid-template-columns: 1fr 1.08fr; align-items: stretch; border-radius: 30px; overflow: hidden; background: var(--mint); }
+    .hero-text { align-self: center; padding: clamp(28px, 5vw, 64px); }
+    .hero h1 { font-size: clamp(2.4rem, 5.5vw, 4.45rem); }
+    .hero-text p, .intro { color: var(--muted); font-size: clamp(1.15rem, 2.25vw, 1.4rem); line-height: 1.55; margin-top: 14px; }
+    .hero .primary { margin-top: 30px; min-width: min(100%, 226px); }
+    .hero-photo { min-width: 0; background: var(--cream); }
+    .hero-photo img { height: 100%; min-height: 310px; max-height: 505px; object-fit: cover; }
+    .mode-options { display: grid; gap: 12px; margin-top: 22px; }
+    .mode-choice { min-height: 76px; gap: 14px; padding: 12px 14px; border-radius: 16px; }
+    .mode-choice .choice-icon { width: 50px; height: 50px; flex-basis: 50px; font-size: 1.25rem; white-space: nowrap; }
+    .mode-choice .choice-label { font-size: clamp(1.22rem, 2.3vw, 1.63rem); }
+    .mode-choice .choice-copy small { font-size: 1rem; }
+    .mode-choice .mode-grid { letter-spacing: 2px; }
+    .mode-choice.yes { border-color: #91b58c; }
+    .title { margin-bottom: clamp(22px, 4vw, 38px); }
+    .primary, .secondary { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border: 2px solid var(--green); border-radius: 16px; min-height: 64px; padding: 12px 23px; font-weight: 780; font-size: clamp(1.15rem, 2vw, 1.4rem); }
+    .primary { background: var(--green); color: #fff; }
+    .primary:hover:not(:disabled) { background: var(--pine); }
+    .secondary { background: #fff; color: var(--pine); }
+    .secondary:hover:not(:disabled) { background: var(--mint); }
+    .arrow { font-family: system-ui, sans-serif; font-size: 1.25em; line-height: 1; }
+    .tiles { display: grid; gap: 16px; }
+    .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles.menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile { padding: 0; border: 2px solid var(--border); background: #fff; border-radius: 23px; overflow: hidden; text-align: start; }
+    .tile:hover { border-color: var(--green); background: #f9fcf7; }
+    .tile img { aspect-ratio: 1.24; object-fit: cover; background: var(--cream); }
+    .tile-text { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; padding: 18px 20px 20px; }
+    .tile-name, .choice-label { font-size: clamp(1.35rem, 2.8vw, 1.9rem); font-weight: 830; }
+    .price { font-size: 1.19rem; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .choice { display: flex; align-items: center; gap: 18px; background: #fff; border: 2px solid var(--border); border-radius: 21px; min-height: 128px; padding: 21px 22px; text-align: start; }
+    .choice:hover { border-color: var(--green); background: #f9fcf7; }
+    .choice.yes { background: var(--mint); border-color: var(--green); }
+    .choice.yes:hover { background: #d4e9cc; }
+    .choice-icon { display: grid; place-items: center; flex: 0 0 clamp(48px, 7vw, 70px); height: clamp(48px, 7vw, 70px); color: var(--green); border-radius: 16px; background: #edf4e8; font-size: 2.4rem; font-weight: 800; }
+    .choice.yes .choice-icon { color: #fff; background: var(--green); }
+    .choice.no .choice-icon { color: #8c2f29; background: #f8e8e5; }
+    .choice-icon i { display: block; width: .66em; height: .66em; border-radius: 50%; border: .105em solid currentColor; }
+    .choice-icon .plate { width: .9em; height: .9em; outline: 2px solid currentColor; outline-offset: -9px; }
+    .choice-icon .bag { position: relative; width: .8em; height: .68em; margin-top: .18em; border-radius: 4px; }
+    .choice-icon .bag::before { content: ""; position: absolute; top: -.27em; left: 50%; transform: translateX(-50%); width: .3em; height: .25em; border: 3px solid currentColor; border-bottom: 0; border-radius: 8px 8px 0 0; }
+    .choice-copy { min-width: 0; display: grid; gap: 4px; }
+    .choice-copy small { font-size: 1.06rem; color: var(--muted); }
+    .choice.icon-only { justify-content: center; min-height: clamp(112px, 16vw, 148px); }
+    .choice.icon-only .choice-icon { flex: 0 0 1em; height: 1em; font-size: clamp(3.8rem, 8vw, 6rem); background: transparent; }
+    .choice.yes.icon-only .choice-icon { color: var(--green); }
+    .choice.icon-only .choice-icon i { width: .76em; height: .76em; }
+    .choice-icon .cross { position: relative; border: 0; border-radius: 0; }
+    .choice-icon .cross::before, .choice-icon .cross::after { content: ""; position: absolute; top: 50%; left: 50%; width: .92em; height: .105em; border-radius: .055em; background: currentColor; transform: translate(-50%, -50%) rotate(45deg); }
+    .choice-icon .cross::after { transform: translate(-50%, -50%) rotate(-45deg); }
+    .addon-price { display: block; color: var(--pine); margin-bottom: 5px; }
+    .addon { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 42px); align-items: center; }
+    .addon figure { border-radius: 23px; overflow: hidden; background: var(--cream); }
+    .addon img { aspect-ratio: 1.4; object-fit: contain; background: #ebdfd0; }
+    .addon .tiles { grid-template-columns: 1fr; }
+    .custom-simple { max-width: 43rem; }
+    .custom-simple .title { margin-bottom: 22px; }
+    .custom-simple .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .custom-current { display: block; margin-top: 4px; font-size: 1.05rem; }
+    .custom-list { display: grid; gap: 12px; }
+    .custom-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 17px; border: 2px solid var(--border); border-radius: 16px; background: #fff; }
+    .custom-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .custom-controls button { min-width: 78px; min-height: 48px; padding: 6px 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-weight: 750; }
+    .custom-controls button[aria-pressed="true"] { border-color: var(--green); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green); }
+    .order-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 18px; }
+    .order-lines { list-style: none; margin: 0; padding: 0; border: 2px solid var(--border); border-radius: 22px; background: #fff; }
+    .line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 22px; align-items: center; padding: 19px 21px; }
+    .line + .line { border-top: 1px solid var(--border); }
+    .line-info { display: grid; gap: 4px; }
+    .line-info p { color: var(--muted); font-size: 1.06rem; }
+    .quantity { display: flex; align-items: center; gap: 10px; }
+    .quantity button { border: 1px solid var(--border); background: #fff; border-radius: 10px; width: 50px; height: 50px; font-size: 1.65rem; font-weight: 750; }
+    .quantity button:hover:not(:disabled) { background: var(--mint); }
+    .quantity span { min-width: 1.8ch; font-size: 1.22rem; text-align: center; font-variant-numeric: tabular-nums; }
+    .line-end { display: grid; justify-items: end; }
+    .remove { border: 0; background: transparent; padding: 7px 0 7px 8px; min-height: 44px; color: #8c2f29; font-size: 1rem; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+    .edit-custom { justify-self: start; padding-inline: 0 8px; color: var(--green); }
+    .empty { padding: 20px; font-size: 1.25rem; border-radius: 16px; background: var(--mint); }
+    .dock { border-top: 1px solid #d3dfd1; background: #fff; position: sticky; z-index: 1; bottom: 0; }
+    .dock-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; min-height: 98px; padding-block: 12px; }
+    .dock-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 10px 16px; margin-inline-start: auto; }
+    .total { display: grid; gap: 2px; font-size: 1rem; font-weight: 700; }
+    .total strong { font-size: clamp(1.2rem, 2.6vw, 1.7rem); }
+    .receipt { max-width: 40rem; margin-inline: auto; text-align: center; background: var(--mint); border-radius: 24px; padding: clamp(24px, 6vw, 54px); }
+    .receipt .choice-icon { margin: 0 auto 17px; background: var(--green); color: #fff; width: 68px; height: 68px; }
+    .receipt h1 { font-size: clamp(2rem, 5vw, 3.3rem); }
+    .receipt .primary { margin-top: 23px; }
+    .receipt-summary { margin-top: 14px; font-size: 1.45rem; font-weight: 800; }
+    .sr, .choice.icon-only .choice-copy { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+    .standard h1 { font-size: clamp(1.9rem, 3.5vw, 3rem); }
+    .standard .choice { min-height: 74px; }
+    .standard .tile img { aspect-ratio: 1.62; }
+    .standard .tile-name { font-size: clamp(1.25rem, 2.5vw, 1.6rem); }
+    .standard .addon .choice { display: flex; justify-content: center; }
+    .standard .addon .choice-copy { text-align: center; }
+    .with-guide .order-area .wrap { width: min(100% - 36px, 72rem); }
+    .with-guide h1 { font-size: clamp(1.95rem, 4vw, 3.35rem); }
+    .with-guide .tile-text { display: grid; padding: 13px 14px; gap: 6px; }
+    .with-guide .tile-name { font-size: clamp(1.15rem, 2.3vw, 1.55rem); }
+    .side-guide { min-width: 0; border-left: 1px solid #c7d5c8; padding: 20px; background: #e8f0e5; }
+    .guide-section { display: grid; gap: 12px; }
+    .guide-section + .guide-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid #b8c9bc; }
+    .guide-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .guide-heading h2 { font-size: 1.34rem; }
+    .guide-toggle { border: 1px solid #a3b8aa; background: #fff; min-height: 44px; padding: 6px 10px; border-radius: 9px; font-size: .95rem; font-weight: 750; }
+    .guide-media video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--pine); }
+    .video-button { width: 100%; margin-top: 8px; }
+    .voice-actions { display: grid; gap: 9px; }
+    .voice-button { min-height: 52px; width: 100%; padding: 8px 12px; border-radius: 12px; font-size: 1.08rem; }
+    .voice-button[aria-pressed="true"] { background: #8c2f29; border-color: #8c2f29; }
+    .voice-hint, .voice-status, .media-status { color: var(--muted); font-size: 1rem; line-height: 1.55; }
+    .voice-status:empty, .media-status:empty { display: none; }
+    #top-mode:focus-visible, #fullscreen:focus-visible { outline-color: #f4f8b2; }
+    @media (max-width: 1020px) {
+      .with-guide .addon { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .with-guide .addon img { aspect-ratio: 2.15; }
+      .with-guide .addon .choice:not(.icon-only) { min-height: 80px; }
+      .with-guide .tiles.menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 850px) {
+      .tablet-content.with-guide { grid-template-columns: minmax(0, 1fr); }
+      .side-guide { grid-row: 1; border-left: 0; border-bottom: 1px solid #c7d5c8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+      .guide-section + .guide-section { margin-top: 0; padding-top: 0; border-top: 0; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 32px); }
+      .topbar { min-height: 65px; }
+      .hero { grid-template-columns: 1fr; border-radius: 24px; }
+      .hero-photo { grid-row: 1; }
+      .hero-photo img { min-height: 0; height: auto; max-height: none; aspect-ratio: 1.55; }
+      .hero-text { padding: 26px; }
+      .hero .primary { margin-top: 20px; }
+      .tiles.menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tile-text { padding: 12px; }
+      .choice { min-height: 106px; gap: 11px; padding: 14px; }
+      .addon { grid-template-columns: minmax(0, 1fr); }
+      .addon img { aspect-ratio: 1.9; }
+      .addon .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 460px) {
+      .tablet { width: calc(100% - 12px); margin: 8px auto; padding: 14px 6px 12px; border-radius: 21px; }
+      .tablet::before { top: 4px; width: 5px; height: 5px; }
+      .tablet::after { bottom: 4px; height: 2px; width: 52px; }
+      #app { min-height: calc(100dvh - 44px); border-radius: 13px; }
+      .side-guide { gap: 12px; padding: 12px; }
+      .guide-heading h2 { font-size: 1.18rem; }
+      .voice-button { font-size: 1rem; padding-inline: 4px; }
+      .voice-hint, .voice-status { font-size: .94rem; }
+      .top-actions { gap: 6px; }
+      .top-action { padding-inline: 7px; font-size: .85rem; }
+      .wrap { width: calc(100% - 24px); }
+      .with-guide .order-area .wrap { width: calc(100% - 24px); }
+      .topbar { min-height: 58px; }
+      .brand { font-size: 1.25rem; gap: 8px; }
+      .prototype { font-size: .9rem; }
+      .progress { padding-top: 16px; }
+      .progress ol { gap: 5px; }
+      .progress li { font-size: .88rem; gap: 3px; padding-top: 6px; }
+      .progress li span { display: none; }
+      main { padding-block: 24px; }
+      .hero .primary { width: 100%; }
+      .tiles { gap: 10px; }
+      .addon .tiles { grid-template-columns: 1fr; }
+      .tile-name { font-size: 1.2rem; }
+      .tile-text .price { font-size: 1.05rem; }
+      .choice { border-radius: 15px; min-height: 85px; }
+      .choice-label { font-size: 1.25rem; }
+      .dock-inner { min-height: 0; gap: 8px; }
+      .dock-end { gap: 7px; }
+      .dock .primary, .dock .secondary { padding-inline: 10px; min-height: 56px; font-size: 1rem; border-radius: 12px; }
+      .dock .total { font-size: .88rem; }
+      .dock .total strong { font-size: 1rem; }
+      .line { grid-template-columns: 1fr auto; padding: 13px; gap: 8px; }
+      .line-info { grid-column: 1 / -1; }
+      .line-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 5px; }
+    }
+    @media (max-width: 360px) {
+      .topbar { flex-wrap: wrap; padding-block: 8px; }
+      .side-guide { grid-template-columns: minmax(0, 1fr); }
+    }
+    .tablet:fullscreen { width: 100%; margin: 0; padding: 24px 16px; border: 0; border-radius: 0; overflow: auto; }
+    .tablet:fullscreen #app { min-height: calc(100dvh - 48px); }
+  </style>
+</head>
+<body>
+  <div class="tablet" id="tablet">
+    <div id="app">
+    <header>
+      <div class="wrap topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i>×</span>圈叉點餐</div>
+        <div class="top-actions">
+          <span class="prototype" id="mode-label">展示版</span>
+          <button type="button" class="top-action" id="top-mode" data-action="modes" hidden>換模式</button>
+          <button type="button" class="top-action" id="fullscreen" data-action="fullscreen" hidden>全螢幕</button>
+        </div>
+      </div>
+    </header>
+    <div class="tablet-content" id="content">
+      <div class="order-area">
+        <nav class="wrap progress" aria-label="點餐進度" id="progress" hidden></nav>
+        <main class="wrap" id="screen"></main>
+        <footer class="dock" id="dock" hidden></footer>
+      </div>
+      <aside class="side-guide" id="side-guide" aria-label="點餐教學和語音輔助" hidden>
+        <section class="guide-section" aria-labelledby="guide-heading">
+          <div class="guide-heading">
+            <h2 id="guide-heading">點餐教學</h2>
+            <button type="button" class="guide-toggle" id="guide-toggle" data-action="toggle-guide" aria-controls="guide-media" aria-expanded="true">收起教學</button>
+          </div>
+          <div class="guide-media" id="guide-media">
+            <video id="guide-video" controls playsinline preload="metadata" poster="guide-poster.webp" aria-label="簡易模式的點餐教學影片">
+              <source src="guide.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="secondary voice-button video-button" id="video-button" data-action="video">播放教學</button>
+            <p class="media-status" id="media-status" role="status"></p>
+          </div>
+        </section>
+        <section class="guide-section" aria-labelledby="voice-heading">
+          <div class="guide-heading"><h2 id="voice-heading">語音輔助</h2></div>
+          <div class="voice-actions">
+            <button type="button" class="primary voice-button" id="mic" data-action="voice" aria-pressed="false">語音輸入</button>
+            <button type="button" class="secondary voice-button" id="read-step" data-action="read">朗讀這一步</button>
+          </div>
+          <p class="voice-hint" id="voice-hint"></p>
+          <p class="voice-status" id="voice-status" role="status"></p>
+        </section>
+      </aside>
+    </div>
+    <div class="sr" id="status" role="status"></div>
+    </div>
+  </div>
+  <script>
+    const menu = {
+      beef: {
+        name: '起司牛肉堡', price: 85, image: 'food/beef.webp',
+        options: { cheese: true, lettuce: false, onion: true, pickles: true, ketchup: true, mustard: true, extraCheese: false, extraPatty: false },
+      },
+      chicken: {
+        name: '酥脆雞腿堡', price: 95, image: 'food/chicken.webp',
+        options: { lettuce: true, tomato: false, mayonnaise: true, cheese: false, spicySauce: false, bacon: false, extraChicken: false },
+      },
+      nuggets: {
+        name: '雞塊（4 塊）', price: 55, image: 'food/nuggets.webp',
+        options: { ketchup: true, bbq: false, sweetSour: false, honeyMustard: false, spicyPowder: false, extraNuggets: false },
+      },
+    };
+    const fries = {
+      name: '薯條', price: 35, image: 'food/fries.webp',
+      options: { salt: true, ketchup: false, pepper: false, spicyPowder: false, cheesePowder: false, largeFries: false },
+    };
+    const ingredients = {
+      cheese: { name: '起司', price: 10 },
+      lettuce: { name: '生菜' },
+      onion: { name: '洋蔥' },
+      pickles: { name: '酸黃瓜' },
+      tomato: { name: '番茄片' },
+      ketchup: { name: '番茄醬' },
+      mustard: { name: '黃芥末醬' },
+      mayonnaise: { name: '美乃滋' },
+      spicySauce: { name: '辣醬' },
+      bacon: { name: '培根', price: 15 },
+      extraCheese: { name: '額外一片起司', price: 10, yes: '多一片起司', no: '不多加起司', question: '要再多一片起司嗎？' },
+      extraPatty: { name: '額外一片牛肉', price: 30, yes: '多一片牛肉', no: '不多加牛肉', question: '要再多一片牛肉嗎？' },
+      extraChicken: { name: '額外一片雞腿排', price: 40, yes: '多一片雞腿排', no: '不多加雞腿排', question: '要再多一片雞腿排嗎？' },
+      bbq: { name: '烤肉醬' },
+      sweetSour: { name: '糖醋醬' },
+      honeyMustard: { name: '蜂蜜芥末醬' },
+      spicyPowder: { name: '辣粉' },
+      extraNuggets: { name: '雞塊加兩塊', price: 25, yes: '雞塊共六塊', no: '雞塊維持四塊', question: '雞塊要加兩塊嗎？' },
+      salt: { name: '鹽' },
+      pepper: { name: '胡椒粉' },
+      cheesePowder: { name: '起司粉', price: 5 },
+      largeFries: { name: '薯條加大', price: 15, yes: '薯條加大', no: '薯條維持小份', question: '薯條要加大嗎？' },
+    };
+    const steps = [['service', '用餐方式'], ['menu', '選主餐'], ['custom', '客製餐點'], ['addon', '選加購'], ['review', '確認訂單']];
+    const screen = document.querySelector('#screen');
+    const progress = document.querySelector('#progress');
+    const dock = document.querySelector('#dock');
+    const status = document.querySelector('#status');
+    const app = document.querySelector('#app');
+    const tablet = document.querySelector('#tablet');
+    const content = document.querySelector('#content');
+    const sideGuide = document.querySelector('#side-guide');
+    const modeLabel = document.querySelector('#mode-label');
+    const modeButton = document.querySelector('#top-mode');
+    const fullscreenButton = document.querySelector('#fullscreen');
+    const guideMedia = document.querySelector('#guide-media');
+    const guideToggle = document.querySelector('#guide-toggle');
+    const video = document.querySelector('#guide-video');
+    const videoButton = document.querySelector('#video-button');
+    const mediaStatus = document.querySelector('#media-status');
+    const mic = document.querySelector('#mic');
+    const voiceHint = document.querySelector('#voice-hint');
+    const voiceStatus = document.querySelector('#voice-status');
+    const readButton = document.querySelector('#read-step');
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const synthesis = window.speechSynthesis;
+    const Utterance = window.SpeechSynthesisUtterance;
+    const currency = new Intl.NumberFormat('zh-TW');
+    let page = 'welcome';
+    let mode = '';
+    let resumePage = 'service';
+    let guideOpen = true;
+    let listening = null;
+    let speaking = null;
+    let service = '';
+    let lines = [];
+    let nextId = 1;
+    let draft = null;
+    let optionIndex = 0;
+    let menuBack = 'service';
+    let lastLine = null;
+
+    const money = (value) => `${currency.format(value)} 元`;
+    const optionPrice = (food, key) => food.options[key] ? 0 : ingredients[key].price ?? 0;
+    const customizationPrice = (food, selected) => Object.keys(food.options).reduce((sum, key) =>
+      sum + ((selected?.[key] ?? food.options[key]) ? optionPrice(food, key) : 0), 0);
+    const unitPrice = (line) => menu[line.main].price + customizationPrice(menu[line.main], line.mainOptions)
+      + (line.fries ? fries.price + customizationPrice(fries, line.friesOptions) : 0);
+    const total = () => lines.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0);
+    const count = () => lines.reduce((sum, line) => sum + line.quantity, 0);
+    const mainName = (line) => line.main === 'nuggets' && line.mainOptions?.extraNuggets
+      ? '雞塊（6 塊）' : menu[line.main].name;
+    const sideName = (line) => line.friesOptions?.largeFries ? '大份薯條' : '薯條';
+    const action = (label, command, style = 'primary', extra = '') =>
+      `<button type="button" class="${style}" data-action="${command}" ${extra}>${label}</button>`;
+    const heading = (title, detail = '') =>
+      `<div class="title"><h1 tabindex="-1">${title}</h1>${detail ? `<p class="intro">${detail}</p>` : ''}</div>`;
+    const choice = (symbol, label, command, style = '', detail = '') =>
+      `<button type="button" class="choice ${style}" data-action="${command}">
+        ${symbol ? `<span class="choice-icon" aria-hidden="true">${symbol}</span>` : ''}
+        <span class="choice-copy"><span class="choice-label">${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>
+      </button>`;
+    const circleChoice = (label, command) => choice('<i></i>', label, command, 'yes icon-only');
+    const crossChoice = (label, command) => choice('<i class="cross"></i>', label, command, 'no icon-only');
+    const isCustomPage = () => page === 'custom' || page === 'fries-custom';
+    const ingredientChoice = (key, yes) => {
+      const ingredient = ingredients[key];
+      return (yes ? ingredient.yes : ingredient.no) ?? `${yes ? '加' : '不加'}${ingredient.name}`;
+    };
+    const ingredientQuestion = (key) => ingredients[key].question ?? `要加${ingredients[key].name}嗎？`;
+    const summarizeOptions = (food, selected) => Object.entries(food.options).map(([key, defaultValue]) => {
+      const included = selected?.[key] ?? defaultValue;
+      const price = included ? optionPrice(food, key) : 0;
+      return `${ingredientChoice(key, included)}${price ? `（多 ${money(price)}）` : ''}`;
+    }).join('、');
+
+    function customization() {
+      const side = page === 'fries-custom';
+      const food = side ? fries : menu[draft.main];
+      return { food, selected: side ? draft.friesOptions : draft.mainOptions, keys: Object.keys(food.options) };
+    }
+
+    function customView() {
+      const { food, selected, keys } = customization();
+      if (mode === 'simple') {
+        const key = keys[optionIndex];
+        const price = optionPrice(food, key);
+        const priceLine = price ? `<strong class="addon-price">多 ${money(price)}</strong>` : '';
+        const current = draft.id === undefined ? '' : `<span class="custom-current">目前選擇　${ingredientChoice(key, selected[key])}</span>`;
+        return `<section class="custom-simple">
+          ${heading(ingredientQuestion(key), `${priceLine}${food.name}・第 ${optionIndex + 1} / ${keys.length} 項${current}`)}
+          <div class="tiles">
+            ${circleChoice(ingredientChoice(key, true), 'option-yes')}
+            ${crossChoice(ingredientChoice(key, false), 'option-no')}
+          </div>
+        </section>`;
+      }
+
+      return `${heading(`客製${food.name}`, '選好後按「下一步」。')}
+        <div class="custom-list">${keys.map((key) => `
+          <section class="custom-row" aria-labelledby="opt-${key}">
+            <div><h2 id="opt-${key}">${ingredients[key].name}</h2>
+              ${optionPrice(food, key) ? `<p>多 ${money(optionPrice(food, key))}</p>` : ''}</div>
+            <div class="custom-controls">
+              ${action(ingredients[key].yes ?? '加', 'option-yes', '', `data-option="${key}" aria-label="${ingredientChoice(key, true)}" aria-pressed="${selected[key]}"`)}
+              ${action(ingredients[key].no ?? '不加', 'option-no', '', `data-option="${key}" aria-label="${ingredientChoice(key, false)}" aria-pressed="${!selected[key]}"`)}
+            </div>
+          </section>`).join('')}</div>`;
+    }
+
+    const views = {
+      welcome() {
+        return `<section class="hero">
+          <div class="hero-text">
+            <h1 tabindex="-1">請選點餐模式</h1>
+            <div class="mode-options">
+              ${choice('<span class="mode-grid">▦</span>', '一般模式', 'standard-mode', 'mode-choice', '瀏覽菜單、選餐與確認')}
+              ${choice('○×', '簡易模式', 'simple-mode', 'mode-choice yes', '大按鈕、圈叉選擇、語音輔助')}
+            </div>
+          </div>
+          <figure class="hero-photo"><img src="${menu.beef.image}" alt="起司牛肉堡"></figure>
+        </section>`;
+      },
+      service() {
+        return `${heading('在店裡吃，還是帶走？')}
+          <div class="tiles two">
+            ${choice('<i class="plate"></i>', '店裡吃', 'dine-in')}
+            ${choice('<i class="bag"></i>', '帶走', 'takeaway')}
+          </div>`;
+      },
+      menu() {
+        return `${heading(mode === 'simple' ? '想吃哪一份？' : '主餐菜單', mode === 'simple' ? '點一下餐點圖片，就能選這一份。' : '')}
+          <div class="tiles menu">${Object.entries(menu).map(([id, item]) => `
+            <button type="button" class="tile" data-action="pick" data-main="${id}">
+              <img src="${item.image}" alt="">
+              <span class="tile-text"><span class="tile-name">${item.name}</span><span class="price">${money(item.price)}</span></span>
+            </button>`).join('')}
+          </div>`;
+      },
+      custom: customView,
+      'fries-custom': customView,
+      addon() {
+        const simple = mode === 'simple';
+        const prior = draft.id === undefined ? '' : `<span class="custom-current">${draft.fries ? '目前有加薯條' : '目前沒有加薯條'}</span>`;
+        const detail = `<strong class="addon-price">多 ${money(fries.price)}</strong>你選了${menu[draft.main].name}。${prior}`;
+        return `${heading('要加薯條嗎？', detail)}
+          <div class="addon">
+            <figure><img src="${fries.image}" alt="金黃薯條"></figure>
+            <div class="tiles">
+              ${simple ? circleChoice('加薯條', 'add-fries') : choice('', '加薯條', 'add-fries', 'yes')}
+              ${simple ? crossChoice('跳過，不加薯條', 'skip-fries') : choice('', '不加購', 'skip-fries', 'no')}
+            </div>
+          </div>`;
+      },
+      review() {
+        return `<div class="order-heading">${heading('確認你的訂單', `用餐方式　${service}`)}
+          ${action(lines.length ? '再點一份' : '選主餐', 'more', 'secondary')}</div>
+          ${lines.length ? `<ul class="order-lines">${lines.map((line) => {
+            const item = menu[line.main];
+            const itemLabel = `${mainName(line)}${line.fries ? `加${sideName(line)}` : ''}`;
+            return `<li class="line">
+              <div class="line-info">
+                <h2>${mainName(line)}${line.fries ? ` ＋ ${sideName(line)}` : ''}</h2>
+                <p>每份 ${money(unitPrice(line))}</p>
+                <p>${summarizeOptions(item, line.mainOptions)}</p>
+                ${line.fries ? `<p>薯條　${summarizeOptions(fries, line.friesOptions)}</p>` : ''}
+                ${action('修改客製', 'edit-custom', 'remove edit-custom', `data-id="${line.id}" aria-label="修改${itemLabel}的客製選項"`)}
+              </div>
+              <div class="quantity" role="group" aria-label="${itemLabel}數量">
+                <button type="button" data-action="minus" data-id="${line.id}" aria-label="減少${itemLabel}數量" ${line.quantity === 1 ? 'disabled' : ''}>−</button>
+                <span>${line.quantity}<span class="sr"> 份</span></span>
+                <button type="button" data-action="plus" data-id="${line.id}" aria-label="增加${itemLabel}數量">＋</button>
+              </div>
+              <div class="line-end"><strong class="price">${money(unitPrice(line) * line.quantity)}</strong>
+                <button type="button" class="remove" data-action="remove" data-id="${line.id}" aria-label="移除${itemLabel}">移除</button>
+              </div>
+            </li>`;
+          }).join('')}</ul>` : '<p class="empty">還沒選餐點，點「選主餐」繼續。</p>'}`;
+      },
+      done() {
+        return `<section class="receipt">
+          <span class="choice-icon" aria-hidden="true">✓</span>
+          <h1 tabindex="-1">點餐完成</h1>
+          <p class="receipt-summary">${service}・共 ${count()} 份・${money(total())}</p>
+          <p class="intro">這是一筆示範訂單。</p>
+          ${action('重新點餐', 'restart')}
+        </section>`;
+      },
+    };
+
+    const voiceChoices = {
+      service: [
+        ['dine-in', '店裡吃', '店內吃', '內用', '在店裡吃'],
+        ['takeaway', '帶走', '外帶', '打包', '带走', '外带'],
+      ],
+      menu: [
+        ['pick:beef', '起司牛肉堡', '牛肉堡', '起司漢堡'],
+        ['pick:chicken', '酥脆雞腿堡', '雞腿堡', '雞肉堡', '鸡腿堡'],
+        ['pick:nuggets', '雞塊', '四塊雞塊', '雞塊四塊', '雞塊4塊', '鸡块'],
+        ['review', '查看訂單'],
+      ],
+      addon: [
+        ['add-fries', '加薯條', '要加薯條', '要薯條', '薯條', '要加', '加', '圈', '加薯条'],
+        ['skip-fries', '跳過', '不要加薯條', '不加薯條', '不要薯條', '我不要加薯條', '我不加薯條', '我不要薯條', '不加', '不要加', '不要', '叉', '不要加薯条'],
+      ],
+      review: [
+        ['confirm', '確認訂單', '确认订单'],
+        ['more', '再點一份', '選主餐'],
+      ],
+      done: [['restart', '重新點餐']],
+    };
+
+    function currentVoiceChoices() {
+      if (!isCustomPage()) return voiceChoices[page];
+      const key = customization().keys[optionIndex];
+      const name = ingredients[key].name;
+      return [
+        ['option-yes', ingredientChoice(key, true), `要加${name}`, `要${name}`, name, '要', '加', '圈'],
+        ['option-no', ingredientChoice(key, false), `不要加${name}`, `不要${name}`, `去${name}`, `無${name}`, '不要', '不加', '叉'],
+      ];
+    }
+
+    function updateGuide() {
+      const enabled = mode === 'simple' && page !== 'welcome';
+      sideGuide.hidden = !enabled;
+      content.classList.toggle('with-guide', enabled);
+      content.classList.toggle('standard', mode === 'standard' && page !== 'welcome');
+      modeLabel.textContent = page === 'welcome' ? '展示版' : mode === 'simple' ? '簡易模式' : '一般模式';
+      modeButton.hidden = page === 'welcome' || page === 'done';
+      guideMedia.hidden = !guideOpen;
+      guideToggle.textContent = guideOpen ? '收起教學' : '展開教學';
+      guideToggle.setAttribute('aria-expanded', String(guideOpen));
+      if (!enabled) {
+        video.pause();
+        return;
+      }
+      const examples = page === 'review' && !lines.length ? ['選主餐'] : currentVoiceChoices()
+        .filter(([command]) => command !== 'review' || lines.length)
+        .map(([, label]) => label);
+      voiceHint.textContent = Recognition
+        ? `可以說「${examples.join('」、「')}」。`
+        : '這個瀏覽器無法使用語音輸入，你可以點選畫面繼續。';
+    }
+
+    function render() {
+      const step = page === 'fries-custom' ? 'addon' : page;
+      const current = steps.findIndex(([id]) => id === step);
+      progress.hidden = current < 0;
+      progress.innerHTML = current < 0 ? '' : `<ol>${steps.map(([id, label], index) =>
+        `<li${id === step ? ' aria-current="step"' : index < current ? ' class="complete"' : ''}><span aria-hidden="true">${index + 1}</span>${label}</li>`
+      ).join('')}</ol>`;
+      screen.className = page === 'welcome' ? 'wrap welcome' : 'wrap';
+      screen.innerHTML = views[page]();
+      updateGuide();
+      dock.hidden = current < 0;
+      if (current < 0) {
+        dock.replaceChildren();
+        return;
+      }
+      let right = '';
+      if (page === 'review') {
+        right = `<span class="total">合計<strong>${money(total())}</strong></span>
+          ${action('確認訂單', 'confirm', 'primary', lines.length ? '' : 'disabled')}`;
+      } else if (page === 'menu' && lines.length) {
+        right = action(`查看訂單（${count()} 份）`, 'review');
+      } else if (isCustomPage() && mode === 'standard') {
+        right = action('下一步', 'finish-custom');
+      }
+      dock.innerHTML = `<div class="wrap dock-inner">
+        ${action('<span class="arrow" aria-hidden="true">←</span> 上一步', 'back', 'secondary')}
+        ${right ? `<div class="dock-end">${right}</div>` : ''}
+      </div>`;
+    }
+
+    function show(next) {
+      stopListening();
+      stopSpeaking();
+      page = next;
+      status.textContent = '';
+      voiceStatus.textContent = '';
+      render();
+      (document.fullscreenElement === tablet ? tablet : window).scrollTo(0, 0);
+      screen.querySelector('h1').focus({ preventScroll: true });
+    }
+
+    function goBack() {
+      const previous = lines.find((line) => line.id === lastLine);
+      switch (page) {
+        case 'service': returnToModes(); break;
+        case 'menu': show(menuBack); break;
+        case 'custom':
+        case 'fries-custom':
+          if (mode === 'simple' && optionIndex > 0) {
+            optionIndex--;
+            show(page);
+          } else if (page === 'fries-custom') {
+            show('addon');
+          } else {
+            const editing = draft.id !== undefined;
+            draft = null;
+            show(editing ? 'review' : 'menu');
+          }
+          break;
+        case 'addon':
+          optionIndex = Object.keys(menu[draft.main].options).length - 1;
+          show('custom');
+          break;
+        case 'review':
+          if (previous) {
+            startDraft(previous.main, previous);
+            show('addon');
+          } else {
+            menuBack = 'service';
+            show('menu');
+          }
+          break;
+      }
+    }
+
+    function startDraft(main, existing) {
+      draft = {
+        id: existing?.id,
+        main,
+        fries: existing?.fries ?? false,
+        mainOptions: { ...menu[main].options, ...existing?.mainOptions },
+        friesOptions: { ...fries.options, ...existing?.friesOptions },
+      };
+      optionIndex = 0;
+    }
+
+    function changeOption(command, key) {
+      const { selected, keys } = customization();
+      const simple = mode === 'simple';
+      const option = simple ? keys[optionIndex] : key;
+      if (!Object.hasOwn(selected, option)) return;
+      selected[option] = command === 'option-yes';
+      if (!simple) {
+        render();
+        screen.querySelector(`[data-action="${command}"][data-option="${option}"]`).focus();
+      } else if (optionIndex + 1 < keys.length) {
+        optionIndex++;
+        show(page);
+      } else {
+        finishCustomization();
+      }
+    }
+
+    function finishCustomization() {
+      if (page === 'custom') show('addon');
+      else saveDraft();
+    }
+
+    function chooseFries(includeFries) {
+      draft.fries = includeFries;
+      if (includeFries) {
+        optionIndex = 0;
+        show('fries-custom');
+      } else {
+        saveDraft();
+      }
+    }
+
+    function saveDraft() {
+      const existing = lines.find((line) => line.id === draft.id);
+      const line = { ...draft, id: existing?.id ?? nextId++, quantity: existing?.quantity ?? 1 };
+      if (existing) Object.assign(existing, line);
+      else lines.push(line);
+      lastLine = line.id;
+      draft = null;
+      show('review');
+    }
+
+    function updateLine(command, id) {
+      const line = lines.find((entry) => entry.id === id);
+      if (!line) return;
+
+      let nextFocus;
+      if (command === 'remove') {
+        const index = lines.indexOf(line);
+        lines.splice(index, 1);
+        nextFocus = lines[index]?.id ?? lines[index - 1]?.id;
+        status.textContent = `已移除${menu[line.main].name}，合計 ${money(total())}`;
+      } else {
+        line.quantity = Math.max(1, line.quantity + (command === 'plus' ? 1 : -1));
+        nextFocus = line.id;
+        status.textContent = `${menu[line.main].name} ${line.quantity} 份，合計 ${money(total())}`;
+      }
+      render();
+      const focusAction = command === 'minus' && line.quantity === 1 ? 'plus' : command;
+      const button = screen.querySelector(`[data-action="${focusAction}"][data-id="${nextFocus}"]`);
+      (button ?? screen.querySelector('[data-action="more"]')).focus();
+    }
+
+    function returnToModes() {
+      resumePage = page;
+      show('welcome');
+    }
+
+    function selectMode(selected) {
+      mode = selected;
+      guideOpen = true;
+      show(resumePage);
+    }
+
+    function resetOrder() {
+      mode = '';
+      resumePage = 'service';
+      service = '';
+      lines = [];
+      nextId = 1;
+      draft = null;
+      optionIndex = 0;
+      menuBack = 'service';
+      lastLine = null;
+      video.pause();
+      if (video.readyState > 0) video.currentTime = 0;
+      show('welcome');
+    }
+
+    function updateVideoButton() {
+      if (video.ended) videoButton.textContent = '再看一次';
+      else if (!video.paused) videoButton.textContent = '暫停教學';
+      else if (video.currentTime > 0) videoButton.textContent = '繼續播放';
+      else videoButton.textContent = Number.isFinite(video.duration) ? `播放教學（${Math.round(video.duration)} 秒）` : '播放教學';
+    }
+
+    async function toggleVideo() {
+      mediaStatus.textContent = '';
+      if (!video.paused && !video.ended) {
+        video.pause();
+        return;
+      }
+      try {
+        if (video.ended) video.currentTime = 0;
+        await video.play();
+      } catch {
+        if (guideOpen && !sideGuide.hidden) mediaStatus.textContent = '影片無法播放。你可以用「朗讀這一步」聽操作提示。';
+      }
+    }
+
+    function stopListening() {
+      if (!listening) return;
+      const active = listening;
+      listening = null;
+      active.abort();
+      mic.textContent = '語音輸入';
+      mic.setAttribute('aria-pressed', 'false');
+    }
+
+    function stopSpeaking() {
+      if (!speaking) return;
+      speaking = null;
+      synthesis.cancel();
+      readButton.textContent = '朗讀這一步';
+    }
+
+    function recognizeCommand(transcript) {
+      const phrase = transcript.trim().normalize('NFKC')
+        .replace(/[\p{P}\s]/gu, '').replace(/^(我想要|我想點|我要|請幫我|幫我|我(?=不要|不加))/u, '');
+      const commands = currentVoiceChoices();
+      const back = phrase === '上一步' || phrase === '返回上一步';
+      const command = back && page !== 'done' ? 'back'
+        : commands.find(([, ...aliases]) => aliases.includes(phrase))?.[0];
+      if (!command) return false;
+      const [actionName, main] = command.split(':');
+      const mainSelector = main ? `[data-main="${main}"]` : '';
+      const button = app.querySelector(`button[data-action="${actionName}"]${mainSelector}:not(:disabled)`);
+      if (!button) return false;
+      button.click();
+      return true;
+    }
+
+    function toggleRecognition() {
+      if (listening) {
+        stopListening();
+        voiceStatus.textContent = '已停止聆聽。';
+        return;
+      }
+      if (!Recognition) {
+        voiceStatus.textContent = '這個瀏覽器無法使用語音輸入，你可以點選畫面繼續。';
+        return;
+      }
+
+      video.pause();
+      stopSpeaking();
+      const active = new Recognition();
+      active.lang = 'zh-TW';
+      active.interimResults = false;
+      let received = false;
+      active.onstart = () => {
+        if (listening === active) voiceStatus.textContent = '正在聆聽，請說出你的選擇。';
+      };
+      active.onresult = (event) => {
+        if (listening !== active) return;
+        received = true;
+        const words = event.results[event.resultIndex][0].transcript.trim();
+        if (recognizeCommand(words)) voiceStatus.textContent = `已辨識「${words}」。`;
+        else voiceStatus.textContent = `聽到「${words}」，請試著說上方的選項，或直接點選。`;
+      };
+      active.onerror = (event) => {
+        if (listening !== active) return;
+        received = true;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          voiceStatus.textContent = '語音輸入無法使用。請確認瀏覽器已允許麥克風，或直接點選。';
+        } else if (event.error === 'no-speech') {
+          voiceStatus.textContent = '沒有聽清楚，請再試一次或直接點選。';
+        } else {
+          voiceStatus.textContent = '語音辨識目前無法使用，請直接點選。';
+        }
+      };
+      active.onend = () => {
+        if (listening !== active) return;
+        listening = null;
+        mic.textContent = '語音輸入';
+        mic.setAttribute('aria-pressed', 'false');
+        if (!received) voiceStatus.textContent = '沒有聽到選擇，請再試一次或直接點選。';
+      };
+      try {
+        listening = active;
+        mic.textContent = '停止聆聽';
+        mic.setAttribute('aria-pressed', 'true');
+        voiceStatus.textContent = '正在開啟麥克風…';
+        active.start();
+      } catch {
+        listening = null;
+        mic.textContent = '語音輸入';
+        mic.setAttribute('aria-pressed', 'false');
+        voiceStatus.textContent = '語音輸入啟動失敗，請直接點選。';
+      }
+    }
+
+    function readStep() {
+      if (speaking) {
+        stopSpeaking();
+        return;
+      }
+      if (!synthesis || !Utterance) {
+        voiceStatus.textContent = '這個瀏覽器無法朗讀畫面。';
+        return;
+      }
+
+      video.pause();
+      stopListening();
+      let words;
+      switch (page) {
+        case 'service': words = '請選店裡吃，或者帶走。'; break;
+        case 'menu':
+          words = `請選主餐。${Object.values(menu).map((item) => `${item.name}，${money(item.price)}`).join('。')}。`;
+          break;
+        case 'custom':
+        case 'fries-custom': {
+          const { food, keys } = customization();
+          const key = keys[optionIndex];
+          const price = optionPrice(food, key);
+          words = `${food.name}，${ingredientQuestion(key)}${price ? `多${money(price)}。` : ''}想加就按圈，不加就按叉。`;
+          break;
+        }
+        case 'addon':
+          words = `你選了${menu[draft.main].name}。要加薯條嗎？加薯條多${money(fries.price)}。想加就按圈，不加就按叉。`;
+          break;
+        case 'review':
+          words = lines.length
+            ? `${service}。${lines.map((line) => {
+              const food = menu[line.main];
+              const side = line.fries ? `。另加${sideName(line)}，${summarizeOptions(fries, line.friesOptions)}` : '';
+              return `${mainName(line)}，${line.quantity}份，${summarizeOptions(food, line.mainOptions)}${side}`;
+            }).join('。')}。合計${money(total())}。確認後請按確認訂單。`
+            : '目前還沒有餐點。請按選主餐繼續。';
+          break;
+        case 'done': words = `示範點餐完成。共${count()}份，合計${money(total())}。`; break;
+      }
+      const utterance = new Utterance(words);
+      const voices = synthesis.getVoices();
+      const voice = voices.find((candidate) => candidate.lang.toLowerCase() === 'zh-tw')
+        || voices.find((candidate) => /^zh(?:-|$)/i.test(candidate.lang));
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice?.lang ?? 'zh-TW';
+      utterance.rate = .86;
+      utterance.onend = () => {
+        if (speaking !== utterance) return;
+        speaking = null;
+        readButton.textContent = '朗讀這一步';
+      };
+      utterance.onerror = () => {
+        if (speaking !== utterance) return;
+        utterance.onend();
+        voiceStatus.textContent = '目前無法朗讀，請確認裝置已安裝中文語音。';
+      };
+      voiceStatus.textContent = '';
+      speaking = utterance;
+      readButton.textContent = '停止朗讀';
+      synthesis.speak(utterance);
+    }
+
+    video.addEventListener('play', () => {
+      mediaStatus.textContent = '';
+      stopListening();
+      stopSpeaking();
+      updateVideoButton();
+    });
+    ['pause', 'ended', 'seeked', 'loadedmetadata'].forEach((event) => video.addEventListener(event, updateVideoButton));
+    updateVideoButton();
+
+    fullscreenButton.hidden = !document.fullscreenEnabled || !tablet.requestFullscreen;
+    document.addEventListener('fullscreenchange', () => {
+      fullscreenButton.textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕';
+    });
+
+    app.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button || button.disabled) return;
+      const command = button.dataset.action;
+      switch (command) {
+        case 'standard-mode': selectMode('standard'); break;
+        case 'simple-mode': selectMode('simple'); break;
+        case 'modes': returnToModes(); break;
+        case 'fullscreen': {
+          const request = document.fullscreenElement ? document.exitFullscreen() : tablet.requestFullscreen();
+          request.catch(() => { status.textContent = '無法切換全螢幕，請使用瀏覽器的全螢幕功能。'; });
+          break;
+        }
+        case 'toggle-guide':
+          guideOpen = !guideOpen;
+          if (!guideOpen) video.pause();
+          updateGuide();
+          break;
+        case 'video': toggleVideo(); break;
+        case 'voice': toggleRecognition(); break;
+        case 'read': readStep(); break;
+        case 'dine-in':
+        case 'takeaway':
+          service = command === 'dine-in' ? '店裡吃' : '帶走';
+          menuBack = 'service';
+          show('menu');
+          break;
+        case 'back': goBack(); break;
+        case 'pick':
+          startDraft(button.dataset.main);
+          show('custom');
+          break;
+        case 'option-yes':
+        case 'option-no': changeOption(command, button.dataset.option); break;
+        case 'finish-custom': finishCustomization(); break;
+        case 'edit-custom': {
+          const line = lines.find((entry) => entry.id === Number(button.dataset.id));
+          if (line) {
+            startDraft(line.main, line);
+            show('custom');
+          }
+          break;
+        }
+        case 'add-fries':
+        case 'skip-fries': chooseFries(command === 'add-fries'); break;
+        case 'more': menuBack = 'review'; show('menu'); break;
+        case 'review': show('review'); break;
+        case 'plus':
+        case 'minus':
+        case 'remove': updateLine(command, Number(button.dataset.id)); break;
+        case 'confirm': if (lines.length) show('done'); break;
+        case 'restart': resetOrder(); break;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
